@@ -34,7 +34,7 @@ Consulta que retorna:
 
 📄 Acesse: [`Scripts/validacao_cliente.sql`](Scripts/validacao_cliente.sql)
 
-## ⚙️ ETL, Validação e Linux (Implantação)
+
 - Reprocessamento idempotente por `filial_id` e chave documental para evitar duplicidade em cargas.
 - Conferência de *encoding* (`UTF-8`), separadores e *logs* via `psql` em rotinas agendadas no Linux.
 - Ressalva de modelagem: o DDL original mantém tipos legados (`float8` em chaves/itens) do case; em produção, recomenda-se revisar para inteiros e `numeric`.
