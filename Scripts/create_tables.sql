@@ -1,6 +1,6 @@
 
 --tabela de vendas
-CREATE TABLE public.venda (
+CREATE TABLE public.venda ( 
 	venda_id int8 NOT NULL,
 	data_emissao date NOT NULL,
 	horariomov varchar(8) NOT NULL DEFAULT '00:00:00',
