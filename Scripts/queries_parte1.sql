@@ -1,63 +1,41 @@
 -- 1.1 – Consumo por produto em fevereiro de 2025
-SELECT 
+SELECT
+    filial_id,
     produto_id,
     SUM(qtde_vendida) AS total_consumo
-FROM 
-    venda
-WHERE 
-    data_emissao BETWEEN '2025-02-01' AND '2025-02-28'
-GROUP BY 
-    produto_id
-ORDER BY 
-    total_consumo DESC;
+FROM public.venda
+WHERE data_emissao >= DATE '2025-02-01'
+  AND data_emissao <  DATE '2025-03-01'
+GROUP BY filial_id, produto_id
+ORDER BY total_consumo DESC;
 
-
---1.2 – Produtos com requisição pendente
-
-
-SELECT 
+-- 1.2 – Produtos com requisição pendente
+SELECT
+    filial_id,
     produto_id,
     SUM(qtde_pedida) AS total_requisitada,
     SUM(qtde_entregue) AS total_entregue,
     SUM(qtde_pendente) AS pendente
-FROM 
-    pedido_compra
-WHERE 
-    qtde_pendente > 0
-GROUP BY 
-    produto_id
-ORDER BY 
-    pendente DESC;
+FROM public.pedido_compra
+WHERE qtde_pendente > 0
+GROUP BY filial_id, produto_id
+ORDER BY pendente DESC;
 
-
--- 1.3 – Produtos requisitados, mas não consumidos e não recebidos (em fevereiro)
-
-SELECT DISTINCT 
-  p.produto_id || ' - ' || p.descricao_produto AS produto
-FROM pedido_compra p
-LEFT JOIN venda v 
-  ON p.produto_id = v.produto_id AND v.data_emissao BETWEEN '2025-02-01' AND '2025-02-28'
-LEFT JOIN entradas_mercadoria e 
-  ON p.ordem_compra = e.ordem_compra AND p.produto_id = e.produto_id
-WHERE v.venda_id IS NULL
-  AND e.produto_id IS NULL
-  AND p.data_pedido BETWEEN '2025-02-01' AND '2025-02-28';
-
-
--- Tansformacao de dados 
-
-SELECT 
-    p.produto_id || ' - ' || p.descricao_produto AS produto,
-    SUM(p.qtde_pedida) AS qtde_requisitada,
-    TO_CHAR(p.data_pedido, 'DD/MM/YYYY') AS data_solicitacao
-FROM 
-    pedido_compra p
-WHERE 
-    p.data_pedido BETWEEN '2025-01-01' AND '2025-03-31'
-GROUP BY 
-    p.produto_id, p.descricao_produto, p.data_pedido
-HAVING 
-    SUM(p.qtde_pedida) > 10
-ORDER BY 
-    qtde_requisitada DESC;
-
+-- 1.3 – Produtos requisitados, mas não consumidos e não recebidos (fevereiro/2025)
+SELECT DISTINCT
+    p.filial_id,
+    p.produto_id || ' - ' || COALESCE(p.descricao_produto, '') AS produto
+FROM public.pedido_compra p
+LEFT JOIN public.venda v
+    ON p.filial_id = v.filial_id
+   AND p.produto_id = v.produto_id
+   AND v.data_emissao >= DATE '2025-02-01'
+   AND v.data_emissao <  DATE '2025-03-01'
+LEFT JOIN public.entradas_mercadoria e
+    ON p.filial_id = e.filial_id
+   AND p.ordem_compra = e.ordem_compra
+   AND p.produto_id = e.produto_id
+WHERE p.data_pedido >= DATE '2025-02-01'
+  AND p.data_pedido <  DATE '2025-03-01'
+  AND v.venda_id IS NULL
+  AND e.produto_id IS NULL;
