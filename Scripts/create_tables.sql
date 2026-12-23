@@ -1,5 +1,4 @@
-
---tabela de vendas
+-- Tabela de vendas
 CREATE TABLE public.venda ( 
 	venda_id int8 NOT NULL,
 	data_emissao date NOT NULL,
@@ -13,9 +12,8 @@ CREATE TABLE public.venda (
 	CONSTRAINT pk_consumo PRIMARY KEY (filial_id, venda_id, data_emissao, produto_id, item, horariomov)
 );
 
---tabelas de vendas
-
-CREATE TABLE public.pedido_compra(
+-- Tabela de pedidos de compra
+CREATE TABLE public.pedido_compra (
 	pedido_id float8 DEFAULT 0 NOT NULL,
 	data_pedido date NULL,
 	item float8 DEFAULT 0 NOT NULL,
@@ -29,11 +27,9 @@ CREATE TABLE public.pedido_compra(
 	qtde_pendente float8 DEFAULT 0 NOT NULL,
 	preco_compra float8 DEFAULT 0 NULL,
 	fornecedor_id int4 DEFAULT 0 NULL,
-	CONSTRAINT pedido_compra_pkey PRIMARY KEY (pedido_id , produto_id, item)
+	CONSTRAINT pedido_compra_pkey PRIMARY KEY (pedido_id, produto_id, item)
 );
 
-
--- tabela de entrada de mercadoria
 
 CREATE TABLE public.entradas_mercadoria (
 	ordem_compra float8 DEFAULT 0 NOT NULL,
@@ -48,10 +44,23 @@ CREATE TABLE public.entradas_mercadoria (
 	CONSTRAINT entradas_mercadoria_pkey PRIMARY KEY (ordem_compra, item, produto_id, nro_nfe)
 );
 
-SELECT tablename
-FROM pg_tables
-WHERE schemaname = 'public'
-ORDER BY tablename;
+
+CREATE TABLE public.fornecedor (
+	idfornecedor int4 NOT NULL,
+	razao_social varchar(255) NOT NULL,
+	CONSTRAINT fornecedor_pkey PRIMARY KEY (idfornecedor)
+);
 
 
-
+CREATE TABLE public.produtos_filial (
+	filial_id int4 NOT NULL,
+	produto_id varchar(255) NOT NULL,
+	descricao varchar(255) NOT NULL,
+	estoque float8 DEFAULT 0 NOT NULL,
+	preco_unitario float8 DEFAULT 0 NOT NULL,
+	preco_compra float8 DEFAULT 0 NOT NULL,
+	preco_venda float8 DEFAULT 0 NOT NULL,
+	idfornecedor int4 NULL,
+	CONSTRAINT produtos_filial_pkey PRIMARY KEY (filial_id, produto_id),
+	CONSTRAINT fk_produtos_fornecedor FOREIGN KEY (idfornecedor) REFERENCES public.fornecedor (idfornecedor)
+);
