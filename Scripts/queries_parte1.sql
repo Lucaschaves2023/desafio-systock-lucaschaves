@@ -1,13 +1,14 @@
--- 1.1 – Consumo por produto em fevereiro de 2025
+-- 1.1 – Consumo por produto em fevereiro de 2025 (quantidade e valor em R$)
 SELECT
     filial_id,
     produto_id,
-    SUM(qtde_vendida) AS total_consumo
+    SUM(qtde_vendida) AS total_consumo_qtde,
+    ROUND(SUM(qtde_vendida * valor_unitario), 2) AS total_consumo_valor_reais
 FROM public.venda
 WHERE data_emissao >= DATE '2025-02-01'
   AND data_emissao <  DATE '2025-03-01'
 GROUP BY filial_id, produto_id
-ORDER BY total_consumo DESC;
+ORDER BY total_consumo_valor_reais DESC;
 
 -- 1.2 – Produtos com requisição pendente
 SELECT
